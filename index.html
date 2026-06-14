@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotpotQA 思维链问答系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', 'PingFang SC', Arial, sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; }
+        
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+        header .title { font-size: 28px; font-weight: 600; }
+        header .subtitle { font-size: 14px; opacity: 0.9; margin-top: 5px; }
+        
+        .container { display: flex; height: calc(100vh - 85px); }
+        
+        .sidebar { width: 380px; background: white; padding: 20px; border-right: 1px solid #e8eaed; overflow-y: auto; }
+        .sidebar-section { margin-bottom: 25px; }
+        .sidebar-section h3 { color: #333; font-size: 16px; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #f0f0f0; }
+        
+        #queryInput { width: 100%; padding: 12px 15px; border: 2px solid #e8eaed; border-radius: 10px; font-size: 14px; transition: border-color 0.3s; }
+        #queryInput:focus { outline: none; border-color: #667eea; }
+        #searchBtn { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 10px; transition: transform 0.2s; }
+        #searchBtn:hover { transform: translateY(-1px); }
+        #clearBtn { width: 100%; padding: 10px; background: #fff; color: #dc3545; border: 2px solid #dc3545; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500; margin-top: 8px; transition: all 0.2s; }
+        #clearBtn:hover { background: #dc3545; color: white; }
+        
+        .quick-queries { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .quick-tag { padding: 6px 12px; background: #f0f2f5; color: #5f6368; border-radius: 20px; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+        .quick-tag:hover { background: #667eea; color: white; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; border-radius: 10px; text-align: center; }
+        .stat-value { font-size: 24px; font-weight: bold; }
+        .stat-label { font-size: 11px; opacity: 0.9; margin-top: 3px; }
+        
+        .info-box { background: #e8f4fd; border-left: 4px solid #2196f3; padding: 15px; border-radius: 0 10px 10px 0; margin-top: 15px; font-size: 14px; color: #1565c0; }
+        
+        .main-content { flex: 1; padding: 20px; overflow-y: auto; }
+        
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; background: white; padding: 5px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .tab-btn { flex: 1; padding: 12px 20px; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: #666; transition: all 0.2s; }
+        .tab-btn.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* 思维链对话 */
+        #chainResult { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; max-height: 500px; overflow-y: auto; }
+        .chain-item { padding: 15px 0; border-bottom: 1px solid #f0f0f0; }
+        .chain-item:last-child { border-bottom: none; }
+        .chain-q { color: #667eea; font-weight: 500; margin-bottom: 8px; padding-left: 35px; position: relative; }
+        .chain-q::before { content: "Q"; position: absolute; left: 0; top: 0; background: #667eea; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+        .chain-a { color: #2e7d32; background: #e8f5e9; padding: 12px 15px; border-radius: 10px; margin: 8px 0 8px 35px; position: relative; }
+        .chain-a::before { content: "A"; position: absolute; left: -30px; top: 12px; background: #4caf50; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+        
+        /* 思维链可视化 */
+        .chain-viz { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .chain-viz h3 { color: #333; margin-bottom: 20px; font-size: 18px; }
+        .chain-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .chain-step { padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-size: 14px; }
+        .chain-arrow { color: #667eea; font-size: 24px; font-weight: bold; }
+        
+        .result-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .hop-info { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        .hop-badge { padding: 8px 15px; background: #e3f2fd; color: #1565c0; border-radius: 20px; font-size: 13px; }
+        .hop-badge.multi { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        
+        #network { height: 400px; background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        
+        .cluster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .cluster-card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .cluster-card h4 { color: #333; margin-bottom: 15px; font-size: 16px; }
+        .cluster-card ul { list-style: none; }
+        .cluster-card li { padding: 8px 0; font-size: 14px; color: #666; border-bottom: 1px solid #f0f0f0; }
+        
+        .chart-container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 20px; }
+        .empty-state { text-align: center; padding: 60px; color: #999; }
+        .empty-state h3 { color: #666; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="title">🔥 思维链多跳问答系统</div>
+        <div class="subtitle">支持连续对话、追问、知识图谱可视化</div>
+    </header>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h3>💬 连续对话</h3>
+                <input type="text" id="queryInput" placeholder="Type your question in English...">
+                <button id="searchBtn" onclick="executeQuery()">Search</button>
+                <button id="clearBtn" onclick="clearChain()">Clear</button>
+                <div class="quick-queries">
+                    <span class="quick-tag" onclick="quickSearch('Arthur')">Arthur's Magazine</span>
+                    <span class="quick-tag" onclick="quickSearch('Shawshank')">Shawshank Redemption</span>
+                    <span class="quick-tag" onclick="quickSearch('First for Women')">First for Women</span>
+                    <span class="quick-tag" onclick="quickSearch('Portal')">Portal game</span>
+                    <span class="quick-tag" onclick="quickSearch('Kim Swift')">Kim Swift</span>
+                    <span class="quick-tag" onclick="quickSearch('magazine started first')">started first</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>📊 数据统计</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalQuestions">0</div>
+                        <div class="stat-label">问答轮次</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="hopCount">0</div>
+                        <div class="stat-label">总跳数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="docCount">0</div>
+                        <div class="stat-label">文档数</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="info-box">
+                    <strong>💡 使用说明</strong><br>
+                    1. 输入问题开始对话<br>
+                    2. 继续追问基于上文<br>
+                    3. 查看右侧思维链图谱
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('chain')">💬 思维链对话</button>
+                <button class="tab-btn" onclick="showTab('graph')">🔗 知识图谱</button>
+            </div>
+
+            <div class="tab-content active" id="chain">
+                <div class="chain-viz" id="chainViz" style="display:none;">
+                    <h3>🧠 思维链推理过程</h3>
+                    <div class="chain-steps" id="chainSteps"></div>
+                </div>
+                <div id="chainResult">
+                    <div class="empty-state">
+                        <h3>开始你的思维链对话</h3>
+                        <p>在左侧输入问题，系统支持连续对话和追问</p>
+                        <p style="font-size: 14px; margin-top: 10px;">示例: "Scott Derrickson" → "Ed Wood" → "same nationality"</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="graph">
+                <div id="network"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="data.js"></script>
+</body>
+</html>

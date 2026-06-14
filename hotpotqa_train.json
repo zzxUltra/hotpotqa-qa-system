@@ -1,0 +1,142 @@
+[
+  {
+    "id": "5a7a06935542990198eaf050",
+    "question": "Which magazine was started first Arthur's Magazine or First for Women?",
+    "answer": "Arthur's Magazine",
+    "type": "comparison",
+    "level": "medium",
+    "supporting_facts": {
+      "title": ["Arthur's Magazine", "First for Women"],
+      "sent_id": [0, 0]
+    },
+    "context": {
+      "title": ["Arthur's Magazine", "First for Women"],
+      "sentences": [
+        ["Arthur's Magazine (1844–1846) was an American literary periodical published in Philadelphia in the 19th century."],
+        ["First for Women is a woman's magazine published by Bauer Media Group in the USA. The magazine was started in 1989."]
+      ]
+    }
+  },
+  {
+    "id": "5a7a06935542990198eaf051",
+    "question": "What is the nationality of the director of The Shawshank Redemption?",
+    "answer": "American",
+    "type": "bridge",
+    "level": "medium",
+    "supporting_facts": {
+      "title": ["Frank Darabont"],
+      "sent_id": [0]
+    },
+    "context": {
+      "title": ["The Shawshank Redemption", "Frank Darabont"],
+      "sentences": [
+        ["The Shawshank Redemption is a 1994 American drama film directed by Frank Darabont."],
+        ["Frank Darabont is an American film director and screenwriter."]
+      ]
+    }
+  },
+  {
+    "id": "5a7a06935542990198eaf052",
+    "question": "Who directed The Green Mile?",
+    "answer": "Frank Darabont",
+    "type": "single",
+    "level": "easy",
+    "supporting_facts": {
+      "title": ["The Green Mile"],
+      "sent_id": [0]
+    },
+    "context": {
+      "title": ["The Green Mile"],
+      "sentences": [
+        ["The Green Mile is a 1999 American drama film directed by Frank Darabont."]
+      ]
+    }
+  },
+  {
+    "id": "5a7a06935542990198eaf053",
+    "question": "What company did the founder of the company that created the Portal game series work for before founding his own company?",
+    "answer": "Valve Corporation",
+    "type": "bridge",
+    "level": "hard",
+    "supporting_facts": {
+      "title": ["Portal (video game)", "Kim Swift"],
+      "sent_id": [0, 1]
+    },
+    "context": {
+      "title": ["Portal (video game)", "Kim Swift"],
+      "sentences": [
+        ["Portal is a puzzle platform game developed by Valve Corporation."],
+        ["Kim Swift, the original project lead at Valve, left Valve in 2009 to found her own studio."]
+      ]
+    }
+  },
+  {
+    "id": "5a7a06935542990198eaf054",
+    "question": "Who is older, Kim Swift or Gabe Newell?",
+    "answer": "Gabe Newell",
+    "type": "comparison",
+    "level": "hard",
+    "supporting_facts": {
+      "title": ["Kim Swift", "Gabe Newell"],
+      "sent_id": [0, 0]
+    },
+    "context": {
+      "title": ["Kim Swift", "Gabe Newell"],
+      "sentences": [
+        ["Kim Swift is an American video game designer, born in 1982."],
+        ["Gabe Newell is an American computer programmer and businessman, born in 1962."]
+      ]
+    }
+  },
+  {
+    "id": "5a7a06935542990198eaf055",
+    "question": "What year was First for Women magazine started?",
+    "answer": "1989",
+    "type": "single",
+    "level": "easy",
+    "supporting_facts": {
+      "title": ["First for Women"],
+      "sent_id": [0]
+    },
+    "context": {
+      "title": ["First for Women"],
+      "sentences": [
+        ["First for Women is a woman's magazine published by Bauer Media Group in the USA. The magazine was started in 1989."]
+      ]
+    }
+  },
+  {
+    "id": "5a7a06935542990198eaf056",
+    "question": "What year was Arthur's Magazine first published?",
+    "answer": "1844",
+    "type": "single",
+    "level": "easy",
+    "supporting_facts": {
+      "title": ["Arthur's Magazine"],
+      "sent_id": [0]
+    },
+    "context": {
+      "title": ["Arthur's Magazine"],
+      "sentences": [
+        ["Arthur's Magazine (1844–1846) was an American literary periodical published in Philadelphia in the 19th century."]
+      ]
+    }
+  },
+  {
+    "id": "5a7a06935542990198eaf057",
+    "question": "What is the genre of The Shawshank Redemption?",
+    "answer": "Drama",
+    "type": "single",
+    "level": "easy",
+    "supporting_facts": {
+      "title": ["The Shawshank Redemption"],
+      "sent_id": [0]
+    },
+    "context": {
+      "title": ["The Shawshank Redemption"],
+      "sentences": [
+        ["The Shawshank Redemption is a 1994 American drama film directed by Frank Darabont."]
+      ]
+    }
+  }
+]
